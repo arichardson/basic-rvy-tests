@@ -15,23 +15,40 @@ SRC_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 BUILD_DIR=$(mktemp -d)
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
-case "$(basename -- "$SIM")" in
-*sail*0910*|*sail*0.9.10*)
-    set -- -Dsail_0910="$SIM"
-    ;;
-*sail*099*|*sail*0.9.9*)
-    set -- -Dsail_099="$SIM"
-    ;;
-*sail*rvy*)
-    set -- -Dsail_0910="$SIM"
-    ;;
-*sail*)
-    set -- -Dsail_093="$SIM"
-    ;;
+detect_sail_opt() {
+    case "$1" in
+    *0910*|*0.9.10*) echo -Dsail_0910 ;;
+    *099*|*0.9.9*)   echo -Dsail_099 ;;
+    *093*|*0.9.3*)   echo -Dsail_093 ;;
+    *)               return 1 ;;
+    esac
+}
+
+SIM_BASE=$(basename -- "$SIM")
+case "$SIM_BASE" in
+*qemu*)             IS_SAIL=0 ;;
+*sail*|*riscv_sim*) IS_SAIL=1 ;;
 *)
-    set -- -Dqemu="$SIM"
+    case "$SIM" in
+    *qemu*) IS_SAIL=0 ;;
+    *sail*) IS_SAIL=1 ;;
+    *)      IS_SAIL=0 ;;
+    esac
     ;;
 esac
+
+if [ "$IS_SAIL" = 1 ]; then
+    SAIL_OPT=$(detect_sail_opt "$SIM_BASE" || detect_sail_opt "$SIM" || :)
+    if [ -z "$SAIL_OPT" ]; then
+        case "$SIM" in
+        *rvy*) SAIL_OPT=-Dsail_0910 ;;
+        *)     SAIL_OPT=-Dsail_093 ;;
+        esac
+    fi
+    set -- "${SAIL_OPT}=${SIM}"
+else
+    set -- -Dqemu="$SIM"
+fi
 if [ -n "$CC" ]; then
     set -- "$@" -Drvy_test_cc="$CC"
 fi
