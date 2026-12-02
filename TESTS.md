@@ -2,7 +2,7 @@
 
 # Test Coverage
 
-The suite currently contains 45 bare-metal tests registered in
+The suite currently contains 47 bare-metal tests registered in
 [`src/meson.build`](src/meson.build).
 
 | Test | Versions | XLEN | Description |
@@ -47,6 +47,8 @@ The suite currently contains 45 bare-metal tests registered in
 | [`test-rvc`](src/test-rvc.S) | all | 32, 64 | Compressed capability instructions (Zca in capability mode) |
 | [`test-seal-unseal`](src/test-seal-unseal.S) | all | 32, 64 | Capability sentry sealing, unsealing, and type inspection instructions |
 | [`test-svyrg`](src/test-svyrg.S) | >= 0.9.7 | 64 | Svyrg / pte.rvy tests (RV64 only; run with -cpu rv64,Svyrg=on) |
+| [`test-svyrg-svade`](src/test-svyrg-svade.S) | >= 0.9.7 | 64 | Svyrg / pte.rvy tests (RV64 only; run with -cpu rv64,Svyrg=on,Svyrg_svade=on) |
+| [`test-svyrg-svadu`](src/test-svyrg-svadu.S) | >= 0.9.7 | 64 | Svyrg / pte.rvy tests (RV64 only; run with -cpu rv64,Svyrg=on,Svyrg_svade=off) |
 | [`test-translation-priority`](src/test-translation-priority.S) | >= 0.9.7 | 64 | Faults raised by the page table walk for an explicit memory access, and where they sit relative to the capability checks, per the synchronous exception priority table |
 | [`test-unaligned-store-tags`](src/test-unaligned-store-tags.S) | all | 32, 64 | An unaligned integer store straddling two adjacent capability-sized memory slots invalidates the capability tags of both slots |
 | [`test-xepc-detag`](src/test-xepc-detag.S) | all | 32, 64 | mepc and sepc are widened to capabilities, but their address field keeps the base ISA's rule that bit 0 always reads as zero |
