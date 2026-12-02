@@ -132,6 +132,10 @@ if rvy_test_cc_found
     # CPU model.
     {'name': 'test-svyrg', 'min_version': '0.9.7', 'xlens': [64],
      'qemu_args': ['-cpu', 'rv64,Svyrg=on']},
+    {'name': 'test-svyrg-svade', 'min_version': '0.9.7', 'xlens': [64],
+     'qemu_args': ['-cpu', 'rv64,Svyrg=on,Svade=on,Svadu=off']},
+    {'name': 'test-svyrg-svadu', 'min_version': '0.9.7', 'xlens': [64],
+     'qemu_args': ['-cpu', 'rv64,Svyrg=on,Svade=off,Svadu=on']},
     {'name': 'test-translation-priority', 'min_version': '0.9.7',
      'xlens': [64], 'qemu_args': ['-cpu', 'rv64,Svyrg=on']},
     # 0.9.9 made misa.Y reset to 1, gated clearing misa.Y on pc/ddc/xtvec/xepc
