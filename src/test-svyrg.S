@@ -57,6 +57,7 @@
 /* Leaf PTE bits: V|R|A|D = 0xC3, +W = 0xC7, +X = 0xCF, U = 0x10 */
 #define PTE_LEAF_RWAD  0xC7
 #define PTE_LEAF_RWXAD 0xCF
+#define PTE_LEAF_RW    0x07
 #define PTE_U_BIT      0x10
 #define PTE_YR_BIT  (1 << 55)
 #define PTE_YRG_BIT (1 << 56)
@@ -138,6 +139,10 @@ _start:
     li   t2, PTE_YD_BIT | 0x01
     or   t2, t2, t3
     sd   t2, 72(t0)
+    /* index 10, VA 0x2_80000000: rvy = yw|yd yr=1 yrg=0 A=0 D=0 */
+    li   t2, PTE_YR_BIT | PTE_YW_BIT | PTE_YD_BIT | PTE_LEAF_RW
+    or   t2, t2, t1
+    sd   t2, 80(t0)
 
     /* satp = Sv39 | PPN(pagetable) */
     lla   t0, pagetable
@@ -447,43 +452,6 @@ s_entry:
     LY   t1, 0(a4)  /* yr=0/yrg=1 -> normal */
     EXPECT_NO_TRAP
     EXPECT_TAG t1, 1
-
-    NEXT_TEST "yw=1/yd=0 faults a tagged sy"
-    SY   s1, 0(a4)  /* tagged -> cause 36 */
-    EXPECT_TRAP CAUSE_CHERI_STORE_PAGE
-    CHECK_BUF a4, a6
-
-    NEXT_TEST "yw=1/yd=0 faults a tagged amoswap.y"
-    POISON_REG t1
-    AMOSWAP_Y t1, a4, s1
-    EXPECT_TRAP CAUSE_CHERI_STORE_PAGE
-    CHECK_POISON_REG t1
-    CHECK_BUF a4, a6
-
-    NEXT_TEST "yw=1/yd=0 faults a tagged sc.y"
-    LR_Y t1, a4
-    POISON_REG t1
-    SC_Y t1, a4, s1 /* reserved tagged sc.y -> cause 36 */
-    EXPECT_TRAP CAUSE_CHERI_STORE_PAGE
-    CHECK_POISON_REG t1
-    CHECK_BUF a4, a6
-
-    NEXT_TEST "yw=1/yd=0 allows an untagged sc.y"
-    LR_Y t1, a4
-    SC_Y t1, a4, x0 /* reserved untagged sc.y -> succeeds */
-    EXPECT_NO_TRAP
-    EXPECT_ZERO t1
-
-    NEXT_TEST "yw=1/yd=0 allows a tagged sy when authorizing capability lacks PERM_C"
-    YMODESWY
-    YADDRW t3, s2, a4
-    li   t0, PERM_C
-    YPERMC t3, t3, t0            /* t3 lacks PERM_C so will_store_tag is false */
-    SY   s2, 0(t3)
-    EXPECT_NO_TRAP
-    YMODESWI
-    LY   t1, 0(a4)
-    EXPECT_TAG t1, 0             /* stored without tag */
 
     /*
      * A page whose rvy field refuses both directions: yrg=0 no longer

@@ -132,6 +132,12 @@ if rvy_test_cc_found
     # CPU model.
     {'name': 'test-svyrg', 'min_version': '0.9.7', 'xlens': [64],
      'qemu_args': ['-cpu', 'rv64,Svyrg=on']},
+    # Note: qemu < 8.0 does not support Svade/Svadu, proper flags must be
+    # used when we reach that version.
+    {'name': 'test-svyrg-svade', 'min_version': '0.9.7', 'xlens': [64],
+     'qemu_args': ['-cpu', 'rv64,Svyrg=on,Svyrg_svade=on']},
+    {'name': 'test-svyrg-svadu', 'min_version': '0.9.7', 'xlens': [64],
+     'qemu_args': ['-cpu', 'rv64,Svyrg=on,Svyrg_svade=off']},
     {'name': 'test-translation-priority', 'min_version': '0.9.7',
      'xlens': [64], 'qemu_args': ['-cpu', 'rv64,Svyrg=on']},
     # 0.9.9 made misa.Y reset to 1, gated clearing misa.Y on pc/ddc/xtvec/xepc
