@@ -17,7 +17,7 @@
  *   - pde.yd=1 A/D=0 update: cap & data store trap.
  *
  * Register use: s2 = tagged root capability, s1 = distinct tagged store
- * capability, a0-a7 = VA aliases of the test buffer.
+ * capability, s7 = is_qemu (target_info), a0-a7 = VA aliases of the test buffer.
  */
 #define TEST_NAME "svyrg-svade"
 #ifdef CHERI_093
@@ -26,6 +26,7 @@
 #include "testmacros.h"
 #include "exceptions.h"
 
+#define is_qemu s7
 #pragma GCC poison s7
 
 /* Leaf PTE bits: V|R|A|D = 0xC3, +W = 0xC7, +X = 0xCF, U = 0x10 */
@@ -84,6 +85,12 @@
 .globl _start
 _start:
     SETUP_TRAPS
+    LOAD_TARGET_FLAG t0, TARGET_INFO_OFF_IMPL_ID
+    mv   is_qemu, zero
+    li   t1, TARGET_IMPL_QEMU
+    bne  t0, t1, 1f
+    li   is_qemu, 1
+1:
 
     /* Keep a tagged root capability in s2 and a distinct store capability in s1. */
     csrrs s2, CSR_DDC, x0
@@ -217,10 +224,18 @@ s_entry:
     SY   s1, 0(a1)
     EXPECT_TRAP CAUSE_CHERI_STORE_PAGE
 
+    SKIPPABLE_BLOCK_BEGIN
+    bnez is_qemu, .Zskip_ydad_clr_data_trap
+
     NEXT_TEST "YD=0 A/D=0 traps on data store"
     INIT_BUF_ALIAS_REGS 4
     sd   s1, 0(a1)
     EXPECT_TRAP CAUSE_STORE_PAGE_FAULT
+
+    j .Zdone_ydad_clr_data_trap
+.Zskip_ydad_clr_data_trap:
+    SKIPPABLE_BLOCK_SKIPPED "A/D Svade not implemented"
+.Zdone_ydad_clr_data_trap:
 
     /* index 5: allows cap and data stores */
     NEXT_TEST "YD=1 A/D=1 does not trap on cap store"
@@ -236,6 +251,10 @@ s_entry:
     CHECK_BUF_DATA a0
 
     /* index 6: traps cap and data stores */
+
+    SKIPPABLE_BLOCK_BEGIN
+    bnez is_qemu, .Zskip_ad_clr_trap
+
     NEXT_TEST "YD=1 A/D=0 traps on cap store"
     INIT_BUF_ALIAS_REGS 6
     SY   s1, 0(a1)
@@ -245,6 +264,11 @@ s_entry:
     INIT_BUF_ALIAS_REGS 6
     sd   s1, 0(a1)
     EXPECT_TRAP CAUSE_STORE_PAGE_FAULT
+
+    j .Zdone_ad_clr_trap
+.Zskip_ad_clr_trap:
+    SKIPPABLE_BLOCK_SKIPPED "A/D Svade not implemented"
+.Zdone_ad_clr_trap:
 
     lla   m_continue, m_done
     ecall
