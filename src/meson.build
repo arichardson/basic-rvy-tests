@@ -158,11 +158,14 @@ if rvy_test_cc_found
   used_as_qemu_submodule = is_variable('emulators')
   rvy_enabled_cheri_versions = used_as_qemu_submodule ? rvy_version_cflags.keys() : get_option('cheri_versions')
 
-  # Build one set of ELF files per enabled CHERI version in its own
-  # subdirectory (<build>/src/<version>/). Standalone builds enable
-  # build_by_default so `ninja -C build` produces the ELFs without needing an
-  # emulator; when included as QEMU's tests/rvy submodule, only the ELFs pulled
-  # in by active test() targets are built.
+  # Build one set of ELF files per enabled CHERI version, named
+  # <build>/src/<test>_<xlen>_<version>.elf (e.g. test_cap_ops_64_0_9_10.elf).
+  # The version is in the file name because per-version subdirectories need
+  # custom_target(build_subdir:) from Meson 1.10.0 (see the top-level
+  # meson.build). Standalone builds enable build_by_default so `ninja -C build`
+  # produces the ELFs without needing an emulator; when included as QEMU's
+  # tests/rvy submodule, only the ELFs pulled in by active test() targets are
+  # built.
   rvy_depend_files = files('link.ld', 'testmacros.h', 'exceptions.h',
                            'console.h', 'rvy-insns.h', 'target-info.h')
   rvy_common_ldflags = ['-mno-relax', '-nostdlib', '-static', '-fuse-ld=lld']
@@ -180,12 +183,10 @@ if rvy_test_cc_found
       endif
       foreach xlen : xlens
         profile = ('@0@_@1@_@2@'.format(t['name'], xlen, rvy_cheri_ver)).underscorify()
-        elf_name = ('@0@_@1@'.format(t['name'], xlen)).underscorify() + '.elf'
         elf_tgt = custom_target(
           profile + '.elf',
           input: [t['name'] + '.S', 'console.S'],
-          output: elf_name,
-          build_subdir: rvy_cheri_ver, # requires Meson >= 1.10.0
+          output: profile + '.elf',
           command: [rvy_test_cc, '--target=riscv' + xlen.to_string(),
                     '-march=rv@0@g'.format(xlen)] + rvy_common_ldflags +
                    rvy_cflags_cheri +
