@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Run locally with `prek run --all-files` (or `pre-commit run --all-files`).
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1-1
+    hooks:
+      - id: shellcheck
+
+  - repo: local
+    hooks:
+      - id: check-suite
+        name: check suite conventions
+        entry: python3 src/check-suite.py
+        language: system
+        pass_filenames: false
+        files: ^(src/|\.github/)
+
+      - id: summarize-test-results-tests
+        name: run summarize-test-results unit tests
+        entry: python3 -B -m unittest discover -s .github -p 'test_*.py' -v
+        language: system
+        pass_filenames: false
+        files: ^\.github/.*\.py$

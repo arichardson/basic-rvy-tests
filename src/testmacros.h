@@ -115,4 +115,3 @@ tohost:
 fromhost:
     .dword 0
 .text
-

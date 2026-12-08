@@ -11,7 +11,7 @@ set -eu
 
 SIM=$1
 CC=${2:-}
-SRC_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+SRC_ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 BUILD_DIR=$(mktemp -d)
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
