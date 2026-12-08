@@ -20,7 +20,8 @@ change makes it wrong, the comment is part of the change.
    version that introduced it (with a comment explaining the behaviour change),
    or `'cheri_versions': ['0.9.9']` when a test is specific to one version.
    **A test not in that list never runs** (`python3 src/check-suite.py` checks
-   this).
+   this, and `python3 src/gen-test-list.py` via pre-commit keeps `TESTS.md`
+   in sync).
 3. Place exactly one `TRAP_HANDLER` or `TRAP_HANDLER_PCC` in the file.
 4. End with `TEST_PASS`, and a `fail:` label reaching `TEST_FAIL`.
 
