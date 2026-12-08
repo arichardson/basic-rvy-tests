@@ -26,6 +26,13 @@ repos:
         pass_filenames: false
         files: ^(src/|\.github/)
 
+      - id: gen-test-list
+        name: update TESTS.md from test headers
+        entry: python3 src/gen-test-list.py
+        language: system
+        pass_filenames: false
+        files: ^(src/meson\.build|src/test-.*\.S|src/gen-test-list\.py|TESTS\.md)$
+
       - id: summarize-test-results-tests
         name: run summarize-test-results unit tests
         entry: python3 -B -m unittest discover -s .github -p 'test_*.py' -v
