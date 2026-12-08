@@ -551,5 +551,3 @@
 .macro C_SY cs2, off, cs1
     RVC_PADDED .insn cs 0, C_SYSP_FUNCT3, \cs2, C_LY_IMM(\off)(\cs1)
 .endm
-
-

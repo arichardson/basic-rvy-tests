@@ -115,11 +115,12 @@ worked example.
 
 ## Verify before committing
 
-Run the hygiene checks and the full suite on all four QEMU targets and the
-available Sail models (0.9.3 and 0.9.9+):
+Run the pre-commit hooks (`prek run --all-files` or `pre-commit run --all-files`)
+and the full suite on all four QEMU targets and the available Sail models
+(0.9.3 and 0.9.9+):
 
 ```sh
-python3 src/check-suite.py
+prek run --all-files
 ./src/run-rvy-tests.sh /path/to/qemu/build
 ./src/run-rvy-tests.sh /path/to/sail_riscv_sim
 ```
