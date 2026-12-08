@@ -167,6 +167,7 @@
 .Ltap_name_\@: .asciz "\desc"   /* the quotes go here: the assembler strips the caller's */
     .popsection
     .pushsection .tapnames, "a"
+    .balign XBYTES                  /* read with LOAD_X, which may trap if misaligned */
     WORD_X .Ltap_name_\@
     .popsection
 .endm
