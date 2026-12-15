@@ -190,7 +190,8 @@ jobs:
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             clang libfdt1 libglib2.0-0t64 libgmp10 libpixman-1-0 lld ninja-build python3-pip
-          python3 -m pip install --break-system-packages 'meson>=1.10.0'
+          # Pin the minimum version from meson.build so CI catches newer features.
+          python3 -m pip install --break-system-packages 'meson==1.7.0'
 
       - name: Build test ELFs and run suite
         run: |
