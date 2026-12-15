@@ -71,9 +71,10 @@ meson setup build
 ninja -C build
 ```
 
-This produces three sets of ELF binaries under `build/src/0.9.3/`,
-`build/src/0.9.9/`, and `build/src/0.9.10/` (and registers `rvy-elfs-0.9.3`,
-`rvy-elfs-0.9.9`, and `rvy-elfs-0.9.10` alias targets). Pass
+This produces three sets of ELF binaries in `build/src/`, one per CHERI
+version, named `<test>_<xlen>_<version>.elf` (for example
+`test_cap_ops_64_0_9_10.elf`), and registers `rvy-elfs-0.9.3`,
+`rvy-elfs-0.9.9`, and `rvy-elfs-0.9.10` alias targets. Pass
 `-Dcheri_versions=0.9.10`, `-Dcheri_versions=0.9.9`, or `-Dcheri_versions=0.9.3`
 to build only a subset.
 
